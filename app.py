@@ -48,14 +48,15 @@ def results():
     cursor = connection.cursor(dictionary=True)
 
     query = """
-        SELECT sp.species_name, h.name AS hospital_name, h.city,
-               a.antibiotic_name, rt.result
+        SELECT sp.species_name, h.name AS hospital_name, h.city, a.antibiotic_name,
+               rt.result, c.chebi_id, c.source_url
         FROM resistance_test AS rt
         JOIN isolates AS i ON i.isolate_id = rt.isolate_id
         JOIN species AS sp ON sp.species_id = i.species_id
         JOIN samples AS s ON s.sample_id = i.sample_id
         JOIN hospitals AS h ON h.hospital_id = s.hospital_id
         JOIN antibiotics AS a ON a.antibiotic_id = rt.antibiotic_id
+        LEFT JOIN antibiotic_chebi AS c ON c.antibiotic_id = a.antibiotic_id
         WHERE sp.species_name = %s AND rt.result = 'Resistant'
     """
 
@@ -66,3 +67,8 @@ def results():
     connection.close()
 
     return render_template("results.html", species=species, rows=rows)
+
+
+
+
+

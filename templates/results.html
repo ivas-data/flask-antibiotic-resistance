@@ -10,6 +10,7 @@
                 <th>City</th>
                 <th>Antibiotic</th>
                 <th>Result</th>
+                <th>ChEBI</th>
             </tr>
             {% for row in rows %}
                 <tr>
@@ -17,10 +18,20 @@
                     <td>{{ row.city }}</td>
                     <td>{{ row.antibiotic_name }}</td>
                     <td>{{ row.result }}</td>
+                    <td>
+                        {% if row.chebi_id and row.source_url %}
+                            <a href="{{ row.source_url }}">{{ row.chebi_id }}</a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
                 </tr>
             {% endfor %}
         </table>
-    {% else %}
+
+        <p><small>Note: if a ChEBI page shows an error, refresh it a few times.</small></p>
+    
+        {% else %}
         <p>No resistant tests found.</p>
     {% endif %}
 {% endblock %}
