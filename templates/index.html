@@ -1,9 +1,15 @@
-<h1>Antibiotic Resistance Database<h1>
+{% extends "layout.html" %}
 
-<!-- Defining search form: sends the bacteria name to /results -->
-<form action="/results" method="get">
-    <label for="species">Bacterial species </label> 
-    <input id="species" name="species" type="text" required>
-    <button type="submit">Go</button>
-</form>
+{% block content %}
+    <h1>Antibiotic Resistance Database</h1>
 
+    <p>This database lets you explore antibiotic resistance test results by bacterial species.</p>
+    <p>Hospital assignments and test results are simulated for demonstration.</p>
+    <p>Total tests in the database: {{ total_tests }}</p>
+
+    <form action="/results" method="get">
+        <label for="species">Bacterial species</label>
+        <input id="species" name="species" type="text" required>
+        <button type="submit">Go</button>
+    </form>
+{% endblock %}

@@ -1,35 +1,26 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Resistance test results</title>
-</head>
-<body>
+{% extends "layout.html" %}
+
+{% block content %}
     <h1>Results for {{ species }}</h1>
 
     {% if rows %}
         <table>
-            <thead>
+            <tr>
+                <th>Hospital</th>
+                <th>City</th>
+                <th>Antibiotic</th>
+                <th>Result</th>
+            </tr>
+            {% for row in rows %}
                 <tr>
-                    <th>Hospital</th>
-                    <th>Bacterial species</th>
-                    <th>Antibiotic</th>
-                    <th>Result</th>
+                    <td>{{ row.hospital_name }}</td>
+                    <td>{{ row.city }}</td>
+                    <td>{{ row.antibiotic_name }}</td>
+                    <td>{{ row.result }}</td>
                 </tr>
-            </thead>
-            <tbody>
-                {% for row in rows %}
-                    <tr>
-                        <td>{{ row.hospital_name }} ({{ row.city }})</td>
-                        <td>{{ row.species_name }}</td>
-                        <td>{{ row.antibiotic_name }}</td>
-                        <td>{{ row.result }}</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
+            {% endfor %}
         </table>
     {% else %}
         <p>No resistant tests found.</p>
     {% endif %}
-</body>
-</html>
+{% endblock %}
