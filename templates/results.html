@@ -2,6 +2,8 @@
 
 {% block content %}
     <h1>Results for {{ species }}</h1>
+    {# I added a back link to the search page. #}
+    <p><a href="{{ url_for('home') }}">Back to search</a></p>
 
     {% if rows %}
         <table>
@@ -28,6 +30,31 @@
                 </tr>
             {% endfor %}
         </table>
+
+                <h2>Resistant tests per antibiotic</h2>
+
+        <canvas id="resistance-chart"
+                data-labels='{{ labels | tojson }}'
+                data-values='{{ values | tojson }}'></canvas>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const canvas = document.getElementById("resistance-chart");
+            const labels = JSON.parse(canvas.dataset.labels);
+            const values = JSON.parse(canvas.dataset.values);
+
+            new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Resistant tests",
+                        data: values,
+                        backgroundColor: "#666"
+                    }]
+                }
+            });
+        </script>
 
         <p><small>Note: if a ChEBI page shows an error, refresh it a few times.</small></p>
     

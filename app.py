@@ -18,7 +18,10 @@ def get_total_tests():
     ) as connection:
         with connection.cursor() as cursor:
             cursor.execute("SELECT COUNT(*) FROM resistance_test")
-            total_tests = cursor.fetchone()[0]
+            row = cursor.fetchone()
+            if not isinstance(row, tuple):
+                raise ValueError("Expected one row with the test count.")
+            total_tests = row[0]
 
     return total_tests
 
@@ -63,10 +66,31 @@ def results():
     cursor.execute(query, (species,))
     rows = cursor.fetchall()
 
+    tests_by_antibiotics = {}
+
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Expected a database row with column names.")
+
+        antibiotic = row["antibiotic_name"]
+
+        if antibiotic not in tests_by_antibiotics:
+            tests_by_antibiotics[antibiotic] = 0
+        tests_by_antibiotics[antibiotic] += 1
+
     cursor.close()
     connection.close()
 
-    return render_template("results.html", species=species, rows=rows)
+    labels = list(tests_by_antibiotics.keys())
+    values = list(tests_by_antibiotics.values())
+
+    return render_template(
+        "results.html",
+        species=species,
+        rows=rows,
+        labels=labels,
+        values=values,
+    )
 
 
 
