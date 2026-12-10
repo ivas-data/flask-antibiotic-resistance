@@ -61,4 +61,49 @@
         {% else %}
         <p>No resistant tests found.</p>
     {% endif %}
+
+{% if map_rows %}
+    <h2>Resistant isolates by hospital</h2>
+    <p>Click a demo hospital to see its isolate count.</p>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <div id="hospital-map" style="height: 400px;"
+         data-hospitals='{{ map_rows | tojson }}'
+         data-results-url="{{ url_for('results', species=species) }}">
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const mapElement = document.getElementById("hospital-map");
+        const hospitals = JSON.parse(mapElement.dataset.hospitals);
+        const map = L.map(mapElement).setView([46.8, 8.2], 7);
+
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        for (const hospital of hospitals) {
+            const popup = document.createElement("div");
+            popup.textContent = hospital.hospital_name;
+
+            const count = document.createElement("p");
+            count.textContent = "Resistant isolates: " + hospital.total;
+            popup.appendChild(count);
+
+            const url = new URL(mapElement.dataset.resultsUrl, window.location.origin);
+            url.searchParams.set("hospital_id", hospital.hospital_id);
+
+            const link = document.createElement("a");
+            link.href = url.href;
+            link.textContent = "View results";
+            popup.appendChild(link);
+
+            L.marker([Number(hospital.latitude), Number(hospital.longitude)])
+                .addTo(map)
+                .bindPopup(popup);
+        }
+    </script>
+{% endif %}
+
 {% endblock %}

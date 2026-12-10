@@ -40,6 +40,7 @@ def stats():
 @app.route("/results")
 def results():
     species = request.args.get("species", "")
+    hospital_id = request.args.get("hospital_id", type=int)
 
     connection = mysql.connector.connect(
         host=os.environ["DB_HOST"],
@@ -61,9 +62,10 @@ def results():
         JOIN antibiotics AS a ON a.antibiotic_id = rt.antibiotic_id
         LEFT JOIN antibiotic_chebi AS c ON c.antibiotic_id = a.antibiotic_id
         WHERE sp.species_name = %s AND rt.result = 'Resistant'
+            AND (%s IS NULL OR h.hospital_id = %s)
     """
 
-    cursor.execute(query, (species,))
+    cursor.execute(query, (species, hospital_id, hospital_id))
     rows = cursor.fetchall()
 
     tests_by_antibiotics = {}
@@ -78,6 +80,23 @@ def results():
             tests_by_antibiotics[antibiotic] = 0
         tests_by_antibiotics[antibiotic] += 1
 
+    map_query = """
+        SELECT h.hospital_id, h.name AS hospital_name, h.city,
+               h.latitude, h.longitude,
+               COUNT(DISTINCT rt.isolate_id) AS total
+        FROM hospitals AS h
+        JOIN species AS sp ON sp.species_name = %s
+        LEFT JOIN samples AS s ON s.hospital_id = h.hospital_id
+        LEFT JOIN isolates AS i ON i.sample_id = s.sample_id
+            AND i.species_id = sp.species_id
+        LEFT JOIN resistance_test AS rt ON rt.isolate_id = i.isolate_id
+            AND rt.result = 'Resistant'
+        GROUP BY h.hospital_id, h.name, h.city, h.latitude, h.longitude
+        ORDER BY h.city
+    """
+
+    cursor.execute(map_query, (species,))
+    map_rows = cursor.fetchall()
     cursor.close()
     connection.close()
 
@@ -90,6 +109,7 @@ def results():
         rows=rows,
         labels=labels,
         values=values,
+        map_rows=map_rows,
     )
 
 
