@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <h1>Isolate {{ isolate.isolate_id }}</h1>
+
+    <ul>
+        <li><strong>Bacteria:</strong> <em>{{ isolate.species_name }}</em></li>
+        <li><strong>Hospital:</strong> {{ isolate.hospital_name }}</li>
+        <li><strong>City:</strong> {{ isolate.city }}</li>
+    </ul>
+
+    <h2 class="page-heading">All tests for this isolate</h2>
+
+    <table>
+        <tr>
+            <th>Antibiotic</th>
+            <th>Date</th>
+            <th>Result</th>
+        </tr>
+        {% for test in tests %}
+            <tr>
+                <td>{{ test.antibiotic_name }}</td>
+                <td>{{ test.test_date }}</td>
+                <td>{{ test.result }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="{{ url_for('results', species=isolate.species_name) }}">Back to results</a></p>
+{% endblock %}
