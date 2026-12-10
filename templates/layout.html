@@ -6,6 +6,16 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <nav>
+    <a href="{{ url_for('home') }}"
+       {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
+    <a href="{{ url_for('help_page') }}"
+       {% if request.endpoint == 'help_page' %}aria-current="page"{% endif %}>Help</a>
+    <a href="{{ url_for('about') }}"
+       {% if request.endpoint == 'about' %}aria-current="page"{% endif %}>About</a>
+    <a href="{{ url_for('contact') }}"
+       {% if request.endpoint == 'contact' %}aria-current="page"{% endif %}>Contact</a>
+</nav>
     {% block content %}{% endblock %}
 </body>
 </html>

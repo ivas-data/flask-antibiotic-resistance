@@ -36,6 +36,19 @@ def home():
 def stats():
     return f"Total tests: {get_total_tests()}"
 
+@app.route("/help")
+def help_page():
+    return render_template("help.html")
+
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
+
+@app.route("/contact")
+def contact():
+    return render_template("contact.html")
 
 @app.route("/results")
 def results():

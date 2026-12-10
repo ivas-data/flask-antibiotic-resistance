@@ -25,3 +25,30 @@ th, td {
 small {
     color: gray;
 }
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #d9e4ec;
+}
+
+nav a {
+    color: #284b63;
+    text-decoration: none;
+}
+
+nav a:hover,
+nav a:focus-visible {
+    text-decoration: underline;
+}
+
+.page-heading {
+    color: #284b63;
+}
+
+nav a[aria-current="page"] {
+    font-weight: bold;
+    text-decoration: underline;
+}

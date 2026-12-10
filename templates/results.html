@@ -2,7 +2,7 @@
 
 {% block content %}
     <h1>Results for {{ species }}</h1>
-    {# I added a back link to the search page. #}
+    {# Added a link back to the search page. #}
     <p><a href="{{ url_for('home') }}">Back to search</a></p>
 
     {% if rows %}
@@ -19,7 +19,7 @@
                 <tr>
                     <td>{{ row.hospital_name }}</td>
                     <td>{{ row.city }}</td>
-                    <td>{{ row.species_name }}</td>
+                    <td><i>{{ row.species_name }}</i></td>
                     <td>{{ row.antibiotic_name }}</td>
                     <td>{{ row.result }}</td>
                     <td>
