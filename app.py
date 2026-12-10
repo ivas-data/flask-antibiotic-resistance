@@ -39,7 +39,7 @@ def get_resistant_tests(species, hospital_id):
 
     # Without a hospital_id the query returns all hospitals
     query = """
-        SELECT sp.species_name, h.name AS hospital_name, h.city, a.antibiotic_name,
+        SELECT i.isolate_id, sp.species_name, h.name AS hospital_name, h.city, a.antibiotic_name,
                rt.result, c.chebi_id, c.source_url
         FROM resistance_test AS rt
         JOIN isolates AS i ON i.isolate_id = rt.isolate_id
@@ -134,7 +134,7 @@ def results():
     cursor.close()
     connection.close()
 
-    # Split the counts into two list for the chart
+    # Split the counts into two lists for the chart
     labels = list(tests_by_antibiotics.keys())
     values = list(tests_by_antibiotics.values())
 
@@ -155,5 +155,46 @@ def api_results():
     rows = get_resistant_tests(species, hospital_id)
     return jsonify(rows)
 
+# Show one isolate with all its tests
+@app.route("/isolates/<int:isolate_id>")
+def isolate_detail(isolate_id):
+    connection = mysql.connector.connect(
+        host=os.environ["DB_HOST"],
+        port=int(os.environ["DB_PORT"]),
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        database="antibiotic_resistance",
+    )
+    cursor = connection.cursor(dictionary=True)
 
+    # Read the isolate with its species and hospital
+    isolate_query = """
+        SELECT i.isolate_id, sp.species_name, h.name AS hospital_name, h.city
+        FROM isolates AS i
+        JOIN species AS sp ON sp.species_id = i.species_id
+        JOIN samples AS s ON s.sample_id = i.sample_id
+        JOIN hospitals AS h ON h.hospital_id = s.hospital_id
+        WHERE i.isolate_id = %s
+    """
+    cursor.execute(isolate_query, (isolate_id,))
+    isolate = cursor.fetchone()
+
+    # Read all tests for this isolate
+    tests_query = """
+        SELECT a.antibiotic_name, rt.test_date, rt.result
+        FROM resistance_test AS rt
+        JOIN antibiotics AS a ON a.antibiotic_id = rt.antibiotic_id
+        WHERE rt.isolate_id = %s
+        ORDER BY a.antibiotic_name
+    """
+    cursor.execute(tests_query, (isolate_id,))
+    tests = cursor.fetchall()
+
+    cursor.close()
+    connection.close()
+
+    if isolate is None:
+        return "Isolate not found", 404
+
+    return render_template("isolate.html", isolate=isolate, tests=tests)
 
