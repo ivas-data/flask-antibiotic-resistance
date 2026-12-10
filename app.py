@@ -39,7 +39,7 @@ def get_resistant_tests(species, hospital_id):
 
     # Without a hospital_id the query returns all hospitals
     query = """
-        SELECT sp.species_name, h.name AS hospital_name, h.city, a.antibiotic_name,
+        SELECT i.isolate_id, sp.species_name, h.name AS hospital_name, h.city, a.antibiotic_name,
                rt.result, c.chebi_id, c.source_url
         FROM resistance_test AS rt
         JOIN isolates AS i ON i.isolate_id = rt.isolate_id
@@ -134,7 +134,7 @@ def results():
     cursor.close()
     connection.close()
 
-    # Split the counts into two list for the chart
+    # Split the counts into two lists for the chart
     labels = list(tests_by_antibiotics.keys())
     values = list(tests_by_antibiotics.values())
 

@@ -8,6 +8,7 @@
     {% if rows %}
         <table>
             <tr>
+                <th>Isolate</th>
                 <th>Hospital</th>
                 <th>City</th>
                 <th>Bacteria</th>
@@ -17,6 +18,7 @@
             </tr>
             {% for row in rows %}
                 <tr>
+                    <td><a href="{{ url_for('isolate_detail', isolate_id=row.isolate_id) }}">{{ row.isolate_id }}</a></td>
                     <td>{{ row.hospital_name }}</td>
                     <td>{{ row.city }}</td>
                     <td><i>{{ row.species_name }}</i></td>
