@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+
+{% block content %}
+    <h1>Using the database</h1>
+
+    <h2 class="page-heading">How to search</h2>
+    <ol>
+        <li>Enter a bacterial species on the home page, such as <em>Escherichia coli</em>.</li>
+        <li>Click <strong>Go</strong>.</li>
+    </ol>
+
+    <h2 class="page-heading">How to read the results</h2>
+    <ul>
+        <li><strong>Table:</strong> Each row shows one resistant test result.</li>
+        <li><strong>Chart:</strong> Each bar shows the number of resistant tests for one antibiotic.</li>
+        <li><strong>Map:</strong> Click a hospital marker to see its resistant isolate count. Click <strong>View results</strong> to filter the table by that hospital.</li>
+        <li><strong>ChEBI:</strong> Click the link to learn more about the antibiotic.</li>
+    </ul>
+{% endblock %}
