@@ -2,20 +2,34 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Antibiotic Resistance Database</title>
+    <title>Antibiotic-Resistant Bacteria Explorer</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-    <nav>
-    <a href="{{ url_for('home') }}"
-       {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
-    <a href="{{ url_for('help_page') }}"
-       {% if request.endpoint == 'help_page' %}aria-current="page"{% endif %}>Help</a>
-    <a href="{{ url_for('about') }}"
-       {% if request.endpoint == 'about' %}aria-current="page"{% endif %}>About</a>
-    <a href="{{ url_for('contact') }}"
-       {% if request.endpoint == 'contact' %}aria-current="page"{% endif %}>Contact</a>
-</nav>
-    {% block content %}{% endblock %}
+
+{# Show the side image only on these pages #}
+{% set show_image = request.endpoint in ['home', 'help_page', 'about', 'contact'] %}
+
+<body {% if show_image %}class="with-image"{% endif %}>
+    {% if show_image %}
+        <img class="side-image" alt=""
+             src="{{ url_for('static', filename='bacteria.jpg') }}">
+    {% endif %}
+
+    <div class="page">
+        {# Navigation menu with the current page marked #}
+        <nav>
+            <a href="{{ url_for('home') }}"
+               {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
+            <a href="{{ url_for('help_page') }}"
+               {% if request.endpoint == 'help_page' %}aria-current="page"{% endif %}>Help</a>
+            <a href="{{ url_for('about') }}"
+               {% if request.endpoint == 'about' %}aria-current="page"{% endif %}>About</a>
+            <a href="{{ url_for('contact') }}"
+               {% if request.endpoint == 'contact' %}aria-current="page"{% endif %}>Contact</a>
+        </nav>
+        
+        {# Each page puts its content here #}
+        {% block content %}{% endblock %}
+    </div>
 </body>
 </html>
