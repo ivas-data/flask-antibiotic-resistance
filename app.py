@@ -1,12 +1,12 @@
 import os
 
 import mysql.connector
-from flask import Flask, render_template, request
+from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
 
-# Read the number of tests from the database.
+# Read the number of tests from the database
 def get_total_tests():
     with mysql.connector.connect(
         host=os.environ["DB_HOST"],
@@ -25,45 +25,19 @@ def get_total_tests():
 
     return total_tests
 
-
-@app.route("/")
-def home():
-    total_tests = get_total_tests()
-    return render_template("index.html", total_tests=total_tests)
-
-
-@app.route("/stats")
-def stats():
-    return f"Total tests: {get_total_tests()}"
-
-@app.route("/help")
-def help_page():
-    return render_template("help.html")
-
-
-@app.route("/about")
-def about():
-    return render_template("about.html")
-
-
-@app.route("/contact")
-def contact():
-    return render_template("contact.html")
-
-@app.route("/results")
-def results():
-    species = request.args.get("species", "")
-    hospital_id = request.args.get("hospital_id", type=int)
-
+# Read resistant tests for one species from the database
+def get_resistant_tests(species, hospital_id):
     connection = mysql.connector.connect(
         host=os.environ["DB_HOST"],
         port=int(os.environ["DB_PORT"]),
         user=os.environ["DB_USER"],
         password=os.environ["DB_PASSWORD"],
         database="antibiotic_resistance",
+        connection_timeout=5,
     )
     cursor = connection.cursor(dictionary=True)
 
+    # Without a hospital_id the query returns all hospitals
     query = """
         SELECT sp.species_name, h.name AS hospital_name, h.city, a.antibiotic_name,
                rt.result, c.chebi_id, c.source_url
@@ -80,7 +54,53 @@ def results():
 
     cursor.execute(query, (species, hospital_id, hospital_id))
     rows = cursor.fetchall()
+    cursor.close()
+    connection.close()
 
+    return rows
+
+# Show the home page with the search form
+@app.route("/")
+def home():
+    total_tests = get_total_tests()
+    return render_template("index.html", total_tests=total_tests)
+
+# Show the test count as plain text
+@app.route("/stats")
+def stats():
+    return f"Total tests: {get_total_tests()}"
+
+# Show the Help, About and Contact pages
+@app.route("/help")
+def help_page():
+    return render_template("help.html")
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
+
+@app.route("/contact")
+def contact():
+    return render_template("contact.html")
+
+# Show the results page with table, chart and map
+@app.route("/results")
+def results():
+    # Read the search values from the URL
+    species = request.args.get("species", "")
+    hospital_id = request.args.get("hospital_id", type=int)
+    rows = get_resistant_tests(species, hospital_id)
+
+    connection = mysql.connector.connect(
+        host=os.environ["DB_HOST"],
+        port=int(os.environ["DB_PORT"]),
+        user=os.environ["DB_USER"],
+        password=os.environ["DB_PASSWORD"],
+        database="antibiotic_resistance",
+    )
+    cursor = connection.cursor(dictionary=True)
+
+    # Count resistant tests per antibiotic for the chart
     tests_by_antibiotics = {}
 
     for row in rows:
@@ -93,6 +113,7 @@ def results():
             tests_by_antibiotics[antibiotic] = 0
         tests_by_antibiotics[antibiotic] += 1
 
+    # Count resistant isolates per hospital for the map
     map_query = """
         SELECT h.hospital_id, h.name AS hospital_name, h.city,
                h.latitude, h.longitude,
@@ -113,6 +134,7 @@ def results():
     cursor.close()
     connection.close()
 
+    # Split the counts into two list for the chart
     labels = list(tests_by_antibiotics.keys())
     values = list(tests_by_antibiotics.values())
 
@@ -125,7 +147,13 @@ def results():
         map_rows=map_rows,
     )
 
-
+# Return the same results as JSON
+@app.route("/api/results")
+def api_results():
+    species = request.args.get("species", "")
+    hospital_id = request.args.get("hospital_id", type=int)
+    rows = get_resistant_tests(species, hospital_id)
+    return jsonify(rows)
 
 
 
