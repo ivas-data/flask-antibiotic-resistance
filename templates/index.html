@@ -6,7 +6,15 @@
 
         <p>This database lets you explore antibiotic resistance test results by bacterial species.</p>
         <p>Hospital assignments and test results are simulated for demonstration.</p>
-        <p>Total tests in the database: {{ total_tests }}</p>
+        <h2 class="page-heading">Database overview</h2>
+
+        <p>
+            <strong>{{ stats.hospitals }}</strong> hospitals |
+            <strong>{{ stats.species }}</strong> bacterial species |
+            <strong>{{ stats.antibiotics }}</strong> antibiotics |
+            <strong>{{ stats.isolates }}</strong> isolates |
+            <strong>{{ stats.tests }}</strong> tests
+        </p>
 
         <form action="{{ url_for('results') }}" method="get">
             <label for="species">Bacterial species</label>

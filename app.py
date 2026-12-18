@@ -5,9 +5,8 @@ from flask import Flask, jsonify, render_template, request
 
 app = Flask(__name__)
 
-
-# Read the number of tests from the database
-def get_total_tests():
+# Read database statistics
+def get_database_stats():
     with mysql.connector.connect(
         host=os.environ["DB_HOST"],
         port=int(os.environ["DB_PORT"]),
@@ -16,14 +15,16 @@ def get_total_tests():
         database="antibiotic_resistance",
         connection_timeout=5,
     ) as connection:
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT COUNT(*) FROM resistance_test")
-            row = cursor.fetchone()
-            if not isinstance(row, tuple):
-                raise ValueError("Expected one row with the test count.")
-            total_tests = row[0]
-
-    return total_tests
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute("""
+                SELECT
+                    (SELECT COUNT(*) FROM hospitals) AS hospitals,
+                    (SELECT COUNT(*) FROM species) AS species,
+                    (SELECT COUNT(*) FROM antibiotics) AS antibiotics,
+                    (SELECT COUNT(*) FROM isolates) AS isolates,
+                    (SELECT COUNT(*) FROM resistance_test) AS tests
+            """)
+            return cursor.fetchone()
 
 # Read resistant tests for one species from the database
 def get_resistant_tests(species, hospital_id):
@@ -62,13 +63,13 @@ def get_resistant_tests(species, hospital_id):
 # Show the home page with the search form
 @app.route("/")
 def home():
-    total_tests = get_total_tests()
-    return render_template("index.html", total_tests=total_tests)
+    stats = get_database_stats()
+    return render_template("index.html", stats=stats)
 
-# Show the test count as plain text
 @app.route("/stats")
 def stats():
-    return f"Total tests: {get_total_tests()}"
+    stats = get_database_stats()
+    return f"Total tests: {stats['tests']}"
 
 # Show the Help, About and Contact pages
 @app.route("/help")
