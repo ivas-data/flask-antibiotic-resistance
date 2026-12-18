@@ -87,8 +87,11 @@ def contact():
 @app.route("/results")
 def results():
     # Read the search values from the URL
-    species = request.args.get("species", "")
+    species = request.args.get("species", "").strip()
     hospital_id = request.args.get("hospital_id", type=int)
+    if "hospital_id" in request.args and hospital_id is None:
+        return "Invalid hospital ID", 400
+
     rows = get_resistant_tests(species, hospital_id)
 
     connection = mysql.connector.connect(
@@ -145,19 +148,25 @@ def results():
         labels=labels,
         values=values,
         map_rows=map_rows,
+        hospital_id=hospital_id,
     )
 
 # Return the same results as JSON
 @app.route("/api/results")
 def api_results():
-    species = request.args.get("species", "")
+    species = request.args.get("species", "").strip()
     hospital_id = request.args.get("hospital_id", type=int)
+
+    if "hospital_id" in request.args and hospital_id is None:
+        return jsonify({"error": "Invalid hospital ID"}), 400
+
     rows = get_resistant_tests(species, hospital_id)
     return jsonify(rows)
 
 # Show one isolate with all its tests
 @app.route("/isolates/<int:isolate_id>")
 def isolate_detail(isolate_id):
+    hospital_id = request.args.get("hospital_id", type=int)
     connection = mysql.connector.connect(
         host=os.environ["DB_HOST"],
         port=int(os.environ["DB_PORT"]),
@@ -196,5 +205,5 @@ def isolate_detail(isolate_id):
     if isolate is None:
         return "Isolate not found", 404
 
-    return render_template("isolate.html", isolate=isolate, tests=tests)
+    return render_template("isolate.html", isolate=isolate, tests=tests, hospital_id=hospital_id,)
 

@@ -1,0 +1,9 @@
+hospital_id,name,city,latitude,longitude
+1,"Demo Hospital Basel",Basel,47.56000,7.59000
+3,"Demo Hospital Zürich",Zürich,47.38000,8.54000
+5,"Demo Hospital St. Gallen","St. Gallen",47.42450,9.37670
+6,"Demo Hospital Luzern",Luzern,47.05020,8.30930
+7,"Demo Hospital Bern",Bern,46.94800,7.44740
+8,"Demo Hospital Genf",Genf,46.20440,6.14320
+9,"Demo Hospital Lugano",Lugano,46.00370,8.95110
+10,"Demo Hospital Chur",Chur,46.84990,9.53290

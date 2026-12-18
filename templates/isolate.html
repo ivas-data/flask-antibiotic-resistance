@@ -26,5 +26,9 @@
         {% endfor %}
     </table>
 
-    <p><a href="{{ url_for('results', species=isolate.species_name) }}">Back to results</a></p>
+    <p>
+    <a href="{{ url_for('results', species=isolate.species_name, hospital_id=hospital_id) }}">
+        Back to results
+    </a>
+</p>
 {% endblock %}

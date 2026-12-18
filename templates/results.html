@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 
 {% block content %}
-    <h1>Results for {{ species }}</h1>
+    <h1>Results for <i>{{ species }}</i></h1>
     {# Added a link back to the search page. #}
     <p><a href="{{ url_for('home') }}">Back to search</a></p>
 
@@ -18,7 +18,11 @@
             </tr>
             {% for row in rows %}
                 <tr>
-                    <td><a href="{{ url_for('isolate_detail', isolate_id=row.isolate_id) }}">{{ row.isolate_id }}</a></td>
+                    <td>
+                        <a href="{{ url_for('isolate_detail', isolate_id=row.isolate_id, hospital_id=hospital_id) }}">
+                            {{ row.isolate_id }}
+                        </a>
+                    </td>
                     <td>{{ row.hospital_name }}</td>
                     <td>{{ row.city }}</td>
                     <td><i>{{ row.species_name }}</i></td>
